@@ -1,78 +1,110 @@
-<p align="center"><img src="https://res.cloudinary.com/dtfbvvkyp/image/upload/v1566331377/laravel-logolockup-cmyk-red.svg" width="400"></p>
+# Movie Streaming Website
 
-<p align="center">
-<a href="https://travis-ci.org/laravel/framework"><img src="https://travis-ci.org/laravel/framework.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://poser.pugx.org/laravel/framework/d/total.svg" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://poser.pugx.org/laravel/framework/v/stable.svg" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://poser.pugx.org/laravel/framework/license.svg" alt="License"></a>
-</p>
+A movie streaming web application built with **Laravel 7**. Visitors can browse and watch movies in multiple qualities, and admins manage the whole catalog from a dashboard. Uploaded videos are converted to **HLS** in a background queue job using FFmpeg.
 
-## About Laravel
+## Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+### Website
+- Home page with latest and top-rated movies
+- Movie page with an HLS video player (Playerjs) and quality selection
+- Browse by genre and country
+- Pages for actors, directors and writers
+- Live search (AJAX)
+- Ratings, favorites, comments and replies
+- Comment reporting
+- Movie download and social media sharing
+- Registration and login
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Admin dashboard
+- Statistics overview
+- Movie upload with a progress bar for both upload and processing
+- CRUD for movies, genres, countries, actors, directors, writers and users
+- Ban and unban users
+- Review reported comments
+- Role-based access control (Laratrust)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Tech stack
 
-## Learning Laravel
+| Layer | Technology |
+|---|---|
+| Backend | PHP 7.2.5+, Laravel 7 |
+| Database | MySQL |
+| Frontend | Blade, Bootstrap, jQuery |
+| Video processing | FFmpeg, `pbmedia/laravel-ffmpeg` |
+| Images | Intervention Image |
+| Roles and permissions | `santigarcor/laratrust` |
+| Ratings | `willvincent/laravel-rateable` |
+| Sharing | `jorenvanhocht/laravel-share` |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## How video processing works
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 1500 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+1. The admin uploads a video file.
+2. A `StreamMovie` job is pushed to the queue.
+3. FFmpeg converts the video to HLS with 10-second segments at three bitrates (100, 250 and 500 kbps).
+4. The job updates the progress percentage, which the dashboard displays.
+5. The player streams the generated `.m3u8` playlists.
 
-## Laravel Sponsors
+## Installation
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+### Requirements
+- PHP 7.2.5 or a later 7.x version, with the GD or Imagick extension
+- Composer
+- MySQL
+- Node.js and npm
+- FFmpeg and FFprobe
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[British Software Development](https://www.britishsoftware.co)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- [UserInsights](https://userinsights.com)
-- [Fragrantica](https://www.fragrantica.com)
-- [SOFTonSOFA](https://softonsofa.com/)
-- [User10](https://user10.com)
-- [Soumettre.fr](https://soumettre.fr/)
-- [CodeBrisk](https://codebrisk.com)
-- [1Forge](https://1forge.com)
-- [TECPRESSO](https://tecpresso.co.jp/)
-- [Runtime Converter](http://runtimeconverter.com/)
-- [WebL'Agence](https://weblagence.com/)
-- [Invoice Ninja](https://www.invoiceninja.com)
-- [iMi digital](https://www.imi-digital.de/)
-- [Earthlink](https://www.earthlink.ro/)
-- [Steadfast Collective](https://steadfastcollective.com/)
-- [We Are The Robots Inc.](https://watr.mx/)
-- [Understand.io](https://www.understand.io/)
-- [Abdel Elrafa](https://abdelelrafa.com)
-- [Hyper Host](https://hyper.host)
-- [Appoly](https://www.appoly.co.uk)
-- [OP.GG](https://op.gg)
+### Steps
 
-## Contributing
+```bash
+git clone <repository-url>
+cd <project-folder>
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+composer install
+npm install && npm run dev
 
-## Code of Conduct
+cp .env.example .env
+php artisan key:generate
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Create a MySQL database, then update `.env`:
 
-## Security Vulnerabilities
+```env
+DB_DATABASE=your_database
+DB_USERNAME=your_username
+DB_PASSWORD=your_password
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+QUEUE_CONNECTION=database
 
-## License
+# Only needed if FFmpeg is not in your system PATH
+FFMPEG_BINARIES=/path/to/ffmpeg
+FFPROBE_BINARIES=/path/to/ffprobe
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Then run:
+
+```bash
+php artisan migrate --seed
+php artisan storage:link
+php artisan serve
+```
+
+In a second terminal, start the queue worker:
+
+```bash
+php artisan queue:work --timeout=3600
+```
+
+The app runs at `http://localhost:8000`, and the dashboard at `http://localhost:8000/admin/dashboard`.
+
+> For large videos, increase `upload_max_filesize` and `post_max_size` in `php.ini`, and set `retry_after` in `config/queue.php` higher than the longest processing time.
+
+## Demo accounts
+
+Created by the seeder, for local development only:
+
+| Role | Email | Password |
+|---|---|---|
+| Super Admin | `admin@movies.com` | `admin` |
+| User | `user@movies.com` | `user` |
+
+The seeded movies are sample data with placeholder descriptions. Their posters and video files must exist under `storage/app/public` to display and play.
