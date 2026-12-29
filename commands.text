@@ -1,0 +1,27 @@
+//run project
+php artisan serve
+
+//make model
+php artisan make:model ModelName
+
+// make model with migration
+php artisan make:model ModelName -m
+
+// make migration
+php artisan make:migration create_migration_name_table
+
+// migrate
+php artisan migrate
+php artisan migrate:fresh
+
+
+// make seeder and call in Database Seeder
+php artisan make:seeder SeederName
+//run seeder
+php artisan migrate:fresh --seed
+
+// make controller
+php artisan make:controller ControllerName
+
+// make controller with resource
+php artisan make:controller Admin\GenreController --resource
